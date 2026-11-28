@@ -1,7 +1,7 @@
 bl_info = {
     "name": "Mandelbulb",
     "author": "Suussonic",
-    "version": (1, 0, 0),
+    "version": (1, 1, 0),
     "blender": (5, 1, 0),
     "location": "View3D > Sidebar > Mandelbulb",
     "description": "Generate 3D Mandelbulb fractals",
@@ -18,6 +18,9 @@ from bpy.props import (
     FloatProperty, IntProperty, BoolProperty,
     FloatVectorProperty, PointerProperty,
 )
+from bpy.app.translations import pgettext_rpt
+
+from . import translations
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -520,7 +523,9 @@ class OBJECT_OT_add_mandelbulb(Operator):
 
         regenerate_mandelbulb(obj, context)
 
-        self.report({'INFO'}, f"Mandelbulb generated ({N}³ = {N**3:,} voxels)")
+        self.report({'INFO'}, pgettext_rpt(
+            "Mandelbulb generated ({N}³ = {voxels} voxels)"
+        ).format(N=N, voxels=f"{N**3:,}"))
         return {'FINISHED'}
 
 
@@ -533,10 +538,10 @@ class OBJECT_OT_regenerate_mandelbulb(Operator):
     def execute(self, context):
         obj = context.active_object
         if not obj or not obj.get("is_mandelbulb"):
-            self.report({'WARNING'}, "Please select a Mandelbulb object")
+            self.report({'WARNING'}, pgettext_rpt("Please select a Mandelbulb object"))
             return {'CANCELLED'}
         regenerate_mandelbulb(obj, context)
-        self.report({'INFO'}, "Mandelbulb regenerated")
+        self.report({'INFO'}, pgettext_rpt("Mandelbulb regenerated"))
         return {'FINISHED'}
 
 
@@ -637,6 +642,8 @@ classes = (
 
 
 def register():
+    bpy.app.translations.register(__name__, translations.translations_dict)
+
     for cls in classes:
         bpy.utils.register_class(cls)
 
@@ -656,6 +663,8 @@ def unregister():
 
     for cls in reversed(classes):
         bpy.utils.unregister_class(cls)
+
+    bpy.app.translations.unregister(__name__)
 
 
 if __name__ == "__main__":
